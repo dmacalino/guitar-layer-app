@@ -15,7 +15,7 @@ import Layout from '../layouts/Layout.astro';
 			</div>
 
 			<div class="bg-white rounded-[32px] border border-slate-200 shadow-xl shadow-slate-200/60 p-8 sm:p-12">
-				<form class="space-y-8">
+				<form id="generator-form" class="space-y-8">
 					<div>
 						<label for="chord-progression" class="block text-sm font-semibold uppercase tracking-[0.28em] text-slate-500 mb-4">
 							Chord Progression
@@ -39,7 +39,7 @@ import Layout from '../layouts/Layout.astro';
 						<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 							<button
 								type="button"
-								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
 								onclick="document.getElementById('chord-progression').value = 'I V vi IV'"
 							>
 								<div class="font-semibold text-slate-900">I–V–vi–IV</div>
@@ -47,7 +47,7 @@ import Layout from '../layouts/Layout.astro';
 							</button>
 							<button
 								type="button"
-								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
 								onclick="document.getElementById('chord-progression').value = 'vi IV I V'"
 							>
 								<div class="font-semibold text-slate-900">vi–IV–I–V</div>
@@ -55,7 +55,7 @@ import Layout from '../layouts/Layout.astro';
 							</button>
 							<button
 								type="button"
-								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
 								onclick="document.getElementById('chord-progression').value = 'I IV V'"
 							>
 								<div class="font-semibold text-slate-900">I–IV–V</div>
@@ -63,7 +63,7 @@ import Layout from '../layouts/Layout.astro';
 							</button>
 							<button
 								type="button"
-								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
 								onclick="document.getElementById('chord-progression').value = 'ii V I'"
 							>
 								<div class="font-semibold text-slate-900">ii–V–I</div>
@@ -71,7 +71,7 @@ import Layout from '../layouts/Layout.astro';
 							</button>
 							<button
 								type="button"
-								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition-all duration-200 hover:border-blue-500 hover:bg-blue-50 hover:shadow-md focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
 								onclick="document.getElementById('chord-progression').value = 'i VII VI VII'"
 							>
 								<div class="font-semibold text-slate-900">i–VII–VI–VII</div>
@@ -91,11 +91,216 @@ import Layout from '../layouts/Layout.astro';
 				</form>
 			</div>
 
-			<div class="mt-12 text-center">
-				<p class="text-sm text-slate-500">
-					Layer generation coming soon! For now, this form collects your input for future development.
-				</p>
+			<!-- Results section -->
+			<div id="results-section" class="hidden mt-12">
+				<div class="rounded-[32px] border border-blue-200 bg-blue-50 p-8 sm:p-12">
+					<div class="mb-8">
+						<h2 class="text-3xl font-bold text-slate-900 mb-2">Your Layer Suggestion</h2>
+						<p class="text-slate-600">Based on: <span id="results-progression" class="font-semibold text-slate-900"></span></p>
+					</div>
+
+					<div class="grid gap-8 md:grid-cols-2">
+						<!-- Left column: Scales and Capo -->
+						<div class="space-y-6">
+							<div class="rounded-[24px] bg-white p-6 border border-blue-100">
+								<h3 class="text-lg font-semibold text-slate-900 mb-4">Recommended Scales</h3>
+								<div id="scales-list" class="space-y-2">
+									<!-- Scales will be inserted here -->
+								</div>
+								<p class="mt-4 text-sm text-slate-600">
+									These scales will give you notes that sound great over your chord progression.
+								</p>
+							</div>
+
+							<div class="rounded-[24px] bg-white p-6 border border-blue-100">
+								<h3 class="text-lg font-semibold text-slate-900 mb-4">Capo Position</h3>
+								<div id="capo-display" class="text-5xl font-black text-blue-600 mb-3"></div>
+								<p class="text-sm text-slate-600">
+									Consider using a capo at this position to make fingering easier.
+								</p>
+							</div>
+						</div>
+
+						<!-- Right column: Technique and Tips -->
+						<div class="space-y-6">
+							<div class="rounded-[24px] bg-white p-6 border border-blue-100">
+								<h3 class="text-lg font-semibold text-slate-900 mb-4">Riff Style</h3>
+								<p id="riff-style" class="text-2xl font-semibold text-blue-600 mb-3"></p>
+								<p id="technique" class="text-slate-700"></p>
+							</div>
+
+							<div class="rounded-[24px] bg-blue-100 p-6 border border-blue-200">
+								<h3 class="text-lg font-semibold text-slate-900 mb-2">💡 Tip</h3>
+								<p id="tip" class="text-slate-700"></p>
+							</div>
+						</div>
+					</div>
+
+					<div class="mt-8 pt-8 border-t border-blue-200">
+						<h3 class="text-lg font-semibold text-slate-900 mb-4">How to Use This</h3>
+						<ol class="space-y-3 text-slate-700">
+							<li class="flex gap-3">
+								<span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">1</span>
+								<span>Start by playing your chord progression slowly with your strumming hand.</span>
+							</li>
+							<li class="flex gap-3">
+								<span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">2</span>
+								<span>Use the recommended scale on your fretting hand to create a melody or riff.</span>
+							</li>
+							<li class="flex gap-3">
+								<span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">3</span>
+								<span>Start slow and gradually increase speed as you get comfortable.</span>
+							</li>
+							<li class="flex gap-3">
+								<span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-semibold">4</span>
+								<span>Experiment! These are suggestions—feel free to modify and make it your own.</span>
+							</li>
+						</ol>
+					</div>
+
+					<button
+						onclick="document.getElementById('generator-form').scrollIntoView({ behavior: 'smooth' }); document.getElementById('results-section').classList.add('hidden');"
+						class="mt-8 rounded-full border border-slate-300 bg-white px-8 py-3 font-semibold text-slate-900 transition hover:bg-slate-100"
+					>
+						← Try Another Progression
+					</button>
+				</div>
 			</div>
 		</main>
 	</div>
 </Layout>
+
+<script type="module">
+	// Layer suggestions data
+	const chordScaleMappings = {
+		'C': { scales: ['C Major', 'C Pentatonic Major', 'C Blues'], capo: 0 },
+		'G': { scales: ['G Major', 'G Pentatonic Major', 'G Blues'], capo: 0 },
+		'D': { scales: ['D Major', 'D Pentatonic Major', 'D Blues'], capo: 0 },
+		'A': { scales: ['A Major', 'A Pentatonic Major', 'A Blues'], capo: 0 },
+		'E': { scales: ['E Major', 'E Pentatonic Major', 'E Blues'], capo: 0 },
+		'F': { scales: ['F Major', 'F Pentatonic Major', 'F Blues'], capo: 1 },
+		'B': { scales: ['B Major', 'B Pentatonic Major', 'B Blues'], capo: 2 },
+		'Bb': { scales: ['Bb Major', 'Bb Pentatonic Major', 'Bb Blues'], capo: 1 },
+		'Am': { scales: ['A Minor', 'A Pentatonic Minor', 'A Blues'], capo: 0 },
+		'Em': { scales: ['E Minor', 'E Pentatonic Minor', 'E Blues'], capo: 0 },
+		'Dm': { scales: ['D Minor', 'D Pentatonic Minor', 'D Blues'], capo: 0 },
+		'Bm': { scales: ['B Minor', 'B Pentatonic Minor', 'B Blues'], capo: 2 },
+		'Gm': { scales: ['G Minor', 'G Pentatonic Minor', 'G Blues'], capo: 3 },
+		'Fm': { scales: ['F Minor', 'F Pentatonic Minor', 'F Blues'], capo: 1 },
+		'Cm': { scales: ['C Minor', 'C Pentatonic Minor', 'C Blues'], capo: 3 },
+	};
+
+	const progressionSuggestions = {
+		'I-V-vi-IV': {
+			riffStyle: 'Ascending melody',
+			technique: 'Play the root notes of each chord in sequence, then add thirds and fifths',
+			tip: 'This progression works great with a simple ascending arpeggio. Try playing 1-3-5 on each chord.',
+		},
+		'vi-IV-I-V': {
+			riffStyle: 'Emotional lead',
+			technique: 'Use pentatonic minor starting from the vi chord root',
+			tip: 'Perfect for ballads and emotional songs. Focus on smooth string transitions.',
+		},
+		'I-IV-V': {
+			riffStyle: 'Classic blues riff',
+			technique: 'Play a simple call-and-response with the progression',
+			tip: 'Works great with blues pentatonic. Try adding hammer-ons and pull-offs.',
+		},
+		'ii-V-I': {
+			riffStyle: 'Jazz walking bass',
+			technique: 'Use chromatic movement between chord roots',
+			tip: 'Classic jazz progression. Try playing chord tones with chromatic passing notes.',
+		},
+	};
+
+	function suggestLayer(progression) {
+		const chords = progression.split(/[\s,/]+/).filter(c => c.trim());
+		
+		if (chords.length === 0) return null;
+
+		const firstChord = chords[0];
+		const mapping = chordScaleMappings[firstChord];
+		
+		if (!mapping) {
+			return {
+				scales: ['Pentatonic Minor', 'Pentatonic Major'],
+				capoPosition: 0,
+				riffStyle: 'Simple arpeggio',
+				technique: 'Play the chord tones in sequence',
+				tip: 'Start with simple arpeggios and gradually add passing notes.',
+				primaryChord: firstChord
+			};
+		}
+
+		const progressionKey = chords.slice(0, 3).join('-');
+		const progressionSuggestion = progressionSuggestions[progressionKey];
+
+		return {
+			scales: mapping.scales,
+			capoPosition: mapping.capo,
+			riffStyle: progressionSuggestion?.riffStyle || 'Simple arpeggio',
+			technique: progressionSuggestion?.technique || 'Play the chord tones in a flowing pattern',
+			tip: progressionSuggestion?.tip || 'Experiment with different rhythmic patterns and note combinations.',
+			primaryChord: firstChord
+		};
+	}
+
+	document.getElementById('generator-form')?.addEventListener('submit', (e) => {
+		e.preventDefault();
+		
+		const progression = document.getElementById('chord-progression')?.value?.trim();
+		
+		if (!progression) {
+			alert('Please enter a chord progression');
+			return;
+		}
+
+		const suggestion = suggestLayer(progression);
+
+		if (!suggestion) {
+			alert('Could not generate suggestions for that progression. Try using chord names like C, G, Am, etc.');
+			return;
+		}
+
+		// Populate results
+		const resultsProgression = document.getElementById('results-progression');
+		if (resultsProgression) resultsProgression.textContent = progression;
+		
+		// Scales
+		const scalesList = document.getElementById('scales-list');
+		if (scalesList) {
+			scalesList.innerHTML = suggestion.scales.map((scale, i) => `
+				<div class="flex items-start gap-3">
+					<span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-semibold">${i + 1}</span>
+					<div>
+						<p class="font-semibold text-slate-900">${scale}</p>
+					</div>
+				</div>
+			`).join('');
+		}
+
+		// Capo
+		const capoDisplay = document.getElementById('capo-display');
+		if (capoDisplay) {
+			capoDisplay.textContent = suggestion.capoPosition === 0 ? 'Open' : suggestion.capoPosition.toString();
+		}
+
+		// Riff style and technique
+		const riffStyle = document.getElementById('riff-style');
+		if (riffStyle) riffStyle.textContent = suggestion.riffStyle;
+		
+		const technique = document.getElementById('technique');
+		if (technique) technique.textContent = suggestion.technique;
+		
+		const tip = document.getElementById('tip');
+		if (tip) tip.textContent = suggestion.tip;
+
+		// Show results section
+		document.getElementById('results-section')?.classList.remove('hidden');
+		
+		// Scroll to results
+		setTimeout(() => {
+			document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
+		}, 100);
+	});
+</script>

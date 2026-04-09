@@ -20,23 +20,52 @@ export const chordScaleMappings: Record<string, { scales: string[]; capo: number
   'Cm': { scales: ['C Minor', 'C Pentatonic Minor', 'C Blues'], capo: 3 },
 };
 
-// Chord voicing suggestions (extensions and alternatives)
-export const chordVoicings: Record<string, string[]> = {
-  'C': ['Cmaj7', 'Cadd9', 'C7'],
-  'G': ['Gmaj7', 'Gadd9', 'G7'],
-  'D': ['Dmaj7', 'Dadd9', 'D7'],
-  'A': ['Amaj7', 'Aadd9', 'A7'],
-  'E': ['Emaj7', 'Eadd9', 'E7'],
-  'F': ['Fmaj7', 'Fadd9', 'F7'],
-  'B': ['Bmaj7', 'Badd9', 'B7'],
-  'Bb': ['Bbmaj7', 'Bbadd9', 'Bb7'],
-  'Am': ['Am7', 'Amadd9', 'Am6'],
-  'Em': ['Em7', 'Emadd9', 'Em6'],
-  'Dm': ['Dm7', 'Dmadd9', 'Dm6'],
-  'Bm': ['Bm7', 'Bmadd9', 'Bm6'],
-  'Gm': ['Gm7', 'Gmadd9', 'Gm6'],
-  'Fm': ['Fm7', 'Fmadd9', 'Fm6'],
-  'Cm': ['Cm7', 'Cmadd9', 'Cm6'],
+// Scale note mappings - what notes are in each scale
+export const scaleNotes: Record<string, string[]> = {
+  'C Major': ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+  'C Pentatonic Major': ['C', 'D', 'E', 'G', 'A'],
+  'C Blues': ['C', 'D', 'Eb', 'E', 'G', 'A'],
+  'G Major': ['G', 'A', 'B', 'C', 'D', 'E', 'F#'],
+  'G Pentatonic Major': ['G', 'A', 'B', 'D', 'E'],
+  'G Blues': ['G', 'A', 'Bb', 'B', 'D', 'E'],
+  'D Major': ['D', 'E', 'F#', 'G', 'A', 'B', 'C#'],
+  'D Pentatonic Major': ['D', 'E', 'F#', 'A', 'B'],
+  'D Blues': ['D', 'E', 'F', 'F#', 'A', 'B'],
+  'A Major': ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#'],
+  'A Pentatonic Major': ['A', 'B', 'C#', 'E', 'F#'],
+  'A Blues': ['A', 'B', 'C', 'C#', 'E', 'F#'],
+  'E Major': ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'],
+  'E Pentatonic Major': ['E', 'F#', 'G#', 'B', 'C#'],
+  'E Blues': ['E', 'F#', 'G', 'G#', 'B', 'C#'],
+  'F Major': ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'],
+  'F Pentatonic Major': ['F', 'G', 'A', 'C', 'D'],
+  'F Blues': ['F', 'G', 'Ab', 'A', 'C', 'D'],
+  'A Minor': ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+  'A Pentatonic Minor': ['A', 'C', 'D', 'E', 'G'],
+  'E Minor': ['E', 'F#', 'G', 'A', 'B', 'C', 'D'],
+  'E Pentatonic Minor': ['E', 'G', 'A', 'B', 'D'],
+  'D Minor': ['D', 'E', 'F', 'G', 'A', 'Bb', 'C'],
+  'D Pentatonic Minor': ['D', 'F', 'G', 'A', 'C'],
+  'C Minor': ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb'],
+  'C Pentatonic Minor': ['C', 'Eb', 'F', 'G', 'Bb'],
+};
+
+// Roman numeral to chord conversion for major keys
+export const majorKeyChords: Record<string, Record<string, string>> = {
+  'C': { 'I': 'C', 'ii': 'Dm', 'iii': 'Em', 'IV': 'F', 'V': 'G', 'vi': 'Am', 'vii': 'Bdim' },
+  'G': { 'I': 'G', 'ii': 'Am', 'iii': 'Bm', 'IV': 'D', 'V': 'A', 'vi': 'Em', 'vii': 'F#dim' },
+  'D': { 'I': 'D', 'ii': 'Em', 'iii': 'F#m', 'IV': 'A', 'V': 'E', 'vi': 'Bm', 'vii': 'C#dim' },
+  'A': { 'I': 'A', 'ii': 'Bm', 'iii': 'C#m', 'IV': 'D', 'V': 'E', 'vi': 'F#m', 'vii': 'G#dim' },
+  'E': { 'I': 'E', 'ii': 'F#m', 'iii': 'G#m', 'IV': 'A', 'V': 'B', 'vi': 'C#m', 'vii': 'D#dim' },
+  'F': { 'I': 'F', 'ii': 'Gm', 'iii': 'Am', 'IV': 'Bb', 'V': 'C', 'vi': 'Dm', 'vii': 'Edim' },
+};
+
+// Roman numeral to chord conversion for minor keys
+export const minorKeyChords: Record<string, Record<string, string>> = {
+  'A': { 'i': 'Am', 'ii': 'Bdim', 'III': 'C', 'iv': 'Dm', 'v': 'Em', 'VI': 'F', 'VII': 'G' },
+  'E': { 'i': 'Em', 'ii': 'F#dim', 'III': 'G', 'iv': 'Am', 'v': 'Bm', 'VI': 'C', 'VII': 'D' },
+  'D': { 'i': 'Dm', 'ii': 'Edim', 'III': 'F', 'iv': 'Gm', 'v': 'Am', 'VI': 'Bb', 'VII': 'C' },
+  'C': { 'i': 'Cm', 'ii': 'Ddim', 'III': 'Eb', 'iv': 'Fm', 'v': 'Gm', 'VI': 'Ab', 'VII': 'Bb' },
 };
 
 // Second progression suggestions (to layer on top of main progression)
@@ -66,25 +95,89 @@ export const secondProgressions: Record<string, {
   },
 };
 
-// Roman numeral to chord conversion (for common keys)
-const romanNumeralMap: Record<string, Record<string, string>> = {
-  'C': {
-    'I': 'C', 'ii': 'Dm', 'iii': 'Em', 'IV': 'F', 'V': 'G', 'vi': 'Am', 'vii': 'Bdim',
-    'i': 'Cm', 'VII': 'Bb', 'VI': 'Ab'
-  },
-  'G': {
-    'I': 'G', 'ii': 'Am', 'iii': 'Bm', 'IV': 'D', 'V': 'A', 'vi': 'Em', 'vii': 'F#dim',
-    'i': 'Gm', 'VII': 'F', 'VI': 'Eb'
-  },
-  'D': {
-    'I': 'D', 'ii': 'Em', 'iii': 'F#m', 'IV': 'A', 'V': 'E', 'vi': 'Bm', 'vii': 'C#dim',
-    'i': 'Dm', 'VII': 'C', 'VI': 'Bb'
-  },
-  'A': {
-    'I': 'A', 'ii': 'Bm', 'iii': 'C#m', 'IV': 'D', 'V': 'E', 'vi': 'F#m', 'vii': 'G#dim',
-    'i': 'Am', 'VII': 'G', 'VI': 'F'
-  },
+// Roman numeral to chord conversion for different keys
+const keyMappings: Record<string, Record<string, string>> = {
+  'C': { 'I': 'C', 'ii': 'Dm', 'iii': 'Em', 'IV': 'F', 'V': 'G', 'vi': 'Am', 'vii': 'Bdim', 'I': 'C', 'II': 'D', 'III': 'E', 'VI': 'Ab', 'VII': 'Bb' },
+  'G': { 'I': 'G', 'ii': 'Am', 'iii': 'Bm', 'IV': 'D', 'V': 'A', 'vi': 'Em', 'vii': 'F#dim', 'II': 'A', 'III': 'B', 'VI': 'Eb', 'VII': 'F' },
+  'D': { 'I': 'D', 'ii': 'Em', 'iii': 'F#m', 'IV': 'A', 'V': 'E', 'vi': 'Bm', 'vii': 'C#dim', 'II': 'E', 'III': 'F#', 'VI': 'Bb', 'VII': 'C' },
+  'A': { 'I': 'A', 'ii': 'Bm', 'iii': 'C#m', 'IV': 'D', 'V': 'E', 'vi': 'F#m', 'vii': 'G#dim', 'II': 'B', 'III': 'C#', 'VI': 'F', 'VII': 'G' },
+  'E': { 'I': 'E', 'ii': 'F#m', 'iii': 'G#m', 'IV': 'A', 'V': 'B', 'vi': 'C#m', 'vii': 'D#dim', 'II': 'F#', 'III': 'G#', 'VI': 'C', 'VII': 'D' },
+  'F': { 'I': 'F', 'ii': 'Gm', 'iii': 'Am', 'IV': 'Bb', 'V': 'C', 'vi': 'Dm', 'vii': 'Edim', 'II': 'G', 'III': 'A', 'VI': 'Db', 'VII': 'Eb' },
+  'B': { 'I': 'B', 'ii': 'C#m', 'iii': 'D#m', 'IV': 'E', 'V': 'F#', 'vi': 'G#m', 'vii': 'A#dim', 'II': 'C#', 'III': 'D#', 'VI': 'G', 'VII': 'A' },
+  'Bb': { 'I': 'Bb', 'ii': 'Cm', 'iii': 'Dm', 'IV': 'Eb', 'V': 'F', 'vi': 'Gm', 'vii': 'Adim', 'II': 'C', 'III': 'D', 'VI': 'Gb', 'VII': 'Ab' },
+  'Am': { 'I': 'Am', 'ii': 'Bdim', 'III': 'C', 'IV': 'Dm', 'V': 'E', 'VI': 'F', 'VII': 'G', 'i': 'Am', 'iv': 'Dm', 'v': 'Em', 'VI': 'F', 'VII': 'G' },
+  'Em': { 'I': 'Em', 'ii': 'F#dim', 'III': 'G', 'IV': 'Am', 'V': 'B', 'VI': 'C', 'VII': 'D', 'i': 'Em', 'iv': 'Am', 'v': 'Bm', 'VI': 'C', 'VII': 'D' },
+  'Dm': { 'I': 'Dm', 'ii': 'Edim', 'III': 'F', 'IV': 'Gm', 'V': 'A', 'VI': 'Bb', 'VII': 'C', 'i': 'Dm', 'iv': 'Gm', 'v': 'Am', 'VI': 'Bb', 'VII': 'C' },
 };
+
+// Scale note mappings
+const scaleNotes: Record<string, string[]> = {
+  'C Major': ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+  'G Major': ['G', 'A', 'B', 'C', 'D', 'E', 'F#'],
+  'D Major': ['D', 'E', 'F#', 'G', 'A', 'B', 'C#'],
+  'A Major': ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#'],
+  'E Major': ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'],
+  'F Major': ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'],
+  'B Major': ['B', 'C#', 'D#', 'E', 'F#', 'G#', 'A#'],
+  'Bb Major': ['Bb', 'C', 'D', 'Eb', 'F', 'G', 'A'],
+  'C Pentatonic Major': ['C', 'D', 'E', 'G', 'A'],
+  'G Pentatonic Major': ['G', 'A', 'B', 'D', 'E'],
+  'D Pentatonic Major': ['D', 'E', 'F#', 'A', 'B'],
+  'A Pentatonic Major': ['A', 'B', 'C#', 'E', 'F#'],
+  'E Pentatonic Major': ['E', 'F#', 'G#', 'B', 'C#'],
+  'F Pentatonic Major': ['F', 'G', 'A', 'C', 'D'],
+  'B Pentatonic Major': ['B', 'C#', 'D#', 'F#', 'G#'],
+  'Bb Pentatonic Major': ['Bb', 'C', 'D', 'F', 'G'],
+  'C Blues': ['C', 'Eb', 'F', 'F#', 'G', 'Bb'],
+  'G Blues': ['G', 'Bb', 'C', 'C#', 'D', 'F'],
+  'D Blues': ['D', 'F', 'G', 'G#', 'A', 'C'],
+  'A Blues': ['A', 'C', 'D', 'D#', 'E', 'G'],
+  'E Blues': ['E', 'G', 'A', 'A#', 'B', 'D'],
+  'F Blues': ['F', 'Ab', 'Bb', 'B', 'C', 'Eb'],
+  'B Blues': ['B', 'D', 'E', 'E#', 'F#', 'A'],
+  'Bb Blues': ['Bb', 'Db', 'Eb', 'E', 'F', 'Ab'],
+  'A Minor': ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+  'E Minor': ['E', 'F#', 'G', 'A', 'B', 'C', 'D'],
+  'D Minor': ['D', 'E', 'F', 'G', 'A', 'Bb', 'C'],
+  'B Minor': ['B', 'C#', 'D', 'E', 'F#', 'G', 'A'],
+  'G Minor': ['G', 'A', 'Bb', 'C', 'D', 'Eb', 'F'],
+  'F Minor': ['F', 'G', 'Ab', 'Bb', 'C', 'Db', 'Eb'],
+  'C Minor': ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb'],
+  'A Pentatonic Minor': ['A', 'C', 'D', 'E', 'G'],
+  'E Pentatonic Minor': ['E', 'G', 'A', 'B', 'D'],
+  'D Pentatonic Minor': ['D', 'F', 'G', 'A', 'C'],
+  'B Pentatonic Minor': ['B', 'D', 'E', 'F#', 'A'],
+  'G Pentatonic Minor': ['G', 'Bb', 'C', 'D', 'F'],
+  'F Pentatonic Minor': ['F', 'Ab', 'Bb', 'C', 'Eb'],
+  'C Pentatonic Minor': ['C', 'Eb', 'F', 'G', 'Bb'],
+};
+
+// Detect key from first chord
+export function detectKey(firstChord: string): string {
+  // Direct mapping for chords
+  const chordToKey: Record<string, string> = {
+    'C': 'C', 'Cm': 'Am', 'G': 'G', 'Gm': 'Em', 'D': 'D', 'Dm': 'Bm',
+    'A': 'A', 'Am': 'F#m', 'E': 'E', 'Em': 'C#m', 'F': 'F', 'Fm': 'Dm',
+    'B': 'B', 'Bm': 'G#m', 'Bb': 'Bb', 'Bbm': 'Gbm'
+  };
+  return chordToKey[firstChord] || 'C';
+}
+
+// Convert Roman numeral progression to chord names
+export function romanToChords(romanProgression: string, key: string): string {
+  const keyMap = keyMappings[key];
+  if (!keyMap) return romanProgression; // Fallback
+
+  return romanProgression
+    .split('-')
+    .map(numeral => keyMap[numeral.trim()] || numeral.trim())
+    .join('-');
+}
+
+// Get scale notes
+export function getScaleNotes(scaleName: string): string[] {
+  return scaleNotes[scaleName] || [];
+}
 
 // Riff style suggestions for different progressions
 export const progressionSuggestions: Record<string, {
@@ -121,6 +214,7 @@ export const progressionSuggestions: Record<string, {
 
 export interface LayerSuggestion {
   scales: string[];
+  scaleNotesList: string[][]; // Actual notes for each scale
   capoPosition: number;
   riffStyle: string;
   technique: string;
@@ -128,7 +222,9 @@ export interface LayerSuggestion {
   primaryChord: string;
   chordVoicings: string[];
   secondProgression: string;
+  secondProgressionChords: string; // Actual chord names (not Roman numerals)
   progressionDescription: string;
+  key: string;
 }
 
 /**
@@ -144,11 +240,13 @@ export function suggestLayer(progression: string): LayerSuggestion | null {
   const firstChord = chords[0];
   const mapping = chordScaleMappings[firstChord];
   const voicings = chordVoicings[firstChord];
+  const key = detectKey(firstChord);
   
   if (!mapping) {
     // If we don't have this chord, return a generic suggestion
     return {
       scales: ['Pentatonic Minor', 'Pentatonic Major'],
+      scaleNotesList: [['A', 'C', 'D', 'E', 'G'], ['C', 'D', 'E', 'G', 'A']],
       capoPosition: 0,
       riffStyle: 'Simple arpeggio',
       technique: 'Play the chord tones in sequence',
@@ -156,7 +254,9 @@ export function suggestLayer(progression: string): LayerSuggestion | null {
       primaryChord: firstChord,
       chordVoicings: ['7', 'maj7', 'add9'],
       secondProgression: 'vi-ii-V-I',
-      progressionDescription: 'A classic progression that works well with most keys'
+      secondProgressionChords: 'Am-Dm-G-C',
+      progressionDescription: 'A classic progression that works well with most keys',
+      key: key
     };
   }
 
@@ -165,8 +265,18 @@ export function suggestLayer(progression: string): LayerSuggestion | null {
   const progressionSuggestion = progressionSuggestions[progressionKey];
   const secondProgSuggestion = secondProgressions[progressionKey];
 
+  // Get scale notes for each scale
+  const scaleNotesList = mapping.scales.map(scaleName => getScaleNotes(scaleName));
+
+  // Convert Roman numeral progression to chord names
+  const secondProgressionChords = romanToChords(
+    secondProgSuggestion?.progression || 'vi-ii-V-I',
+    key
+  );
+
   return {
     scales: mapping.scales,
+    scaleNotesList,
     capoPosition: mapping.capo,
     riffStyle: progressionSuggestion?.riffStyle || 'Simple arpeggio',
     technique: progressionSuggestion?.technique || 'Play the chord tones in a flowing pattern',
@@ -174,6 +284,8 @@ export function suggestLayer(progression: string): LayerSuggestion | null {
     primaryChord: firstChord,
     chordVoicings: voicings || ['7', 'maj7', 'add9'],
     secondProgression: secondProgSuggestion?.progression || 'vi-ii-V-I',
-    progressionDescription: secondProgSuggestion?.description || 'A complementary progression to layer on top'
+    secondProgressionChords: secondProgressionChords,
+    progressionDescription: secondProgSuggestion?.description || 'A complementary progression to layer on top',
+    key: key
   };
 }

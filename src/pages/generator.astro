@@ -2,6 +2,321 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
+<Layout title="Generator">
+	<section class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 py-12 px-4">
+		<div class="max-w-3xl mx-auto">
+			<h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Guitar Layer Generator</h1>
+			<p class="text-lg text-gray-700 mb-8">Enter a chord progression and discover what to play on a second guitar layer</p>
+
+			<form id="progressionForm" class="bg-white rounded-lg shadow-lg p-8 mb-8">
+				<label for="progressionInput" class="block text-lg font-semibold text-gray-800 mb-3">Enter your chord progression:</label>
+				<p class="text-gray-600 text-sm mb-4">Separate chords with spaces, commas, or slashes (e.g., "C G Am F" or "C/G, Am, F/C")</p>
+				<input
+					type="text"
+					id="progressionInput"
+					placeholder="e.g., C G Am F"
+					class="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-indigo-500 mb-6"
+					required
+				/>
+
+				<div class="mb-6">
+					<p class="text-gray-700 font-semibold mb-3">Or try a popular progression:</p>
+					<div class="grid grid-cols-2 gap-2">
+						<button type="button" class="preset-btn bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-2 rounded-lg transition">C G Am F</button>
+						<button type="button" class="preset-btn bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-2 rounded-lg transition">Am F C G</button>
+						<button type="button" class="preset-btn bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-2 rounded-lg transition">G D A D</button>
+						<button type="button" class="preset-btn bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3 py-2 rounded-lg transition">E A B E</button>
+					</div>
+				</div>
+
+				<button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition">Generate Layer Ideas</button>
+			</form>
+
+			<div id="error" class="text-red-600 font-semibold mb-4"></div>
+
+			<div id="results" style="display: none;" class="space-y-8">
+				<!-- Scales -->
+				<div class="bg-white rounded-lg shadow-lg p-8">
+					<h2 class="text-2xl font-bold text-gray-900 mb-4">Suggested Scales</h2>
+					<div id="scalesResult" class="space-y-4"></div>
+				</div>
+
+				<!-- Capo -->
+				<div class="bg-white rounded-lg shadow-lg p-8">
+					<h2 class="text-2xl font-bold text-gray-900 mb-4">Capo Position</h2>
+					<p id="capoResult" class="text-lg text-gray-700"></p>
+				</div>
+
+				<!-- Chord Voicings -->
+				<div class="bg-white rounded-lg shadow-lg p-8">
+					<h2 class="text-2xl font-bold text-gray-900 mb-4">Suggested Voicings</h2>
+					<div id="voicingsResult" class="space-y-2"></div>
+				</div>
+
+				<!-- Riff Ideas -->
+				<div class="bg-white rounded-lg shadow-lg p-8">
+					<h2 class="text-2xl font-bold text-gray-900 mb-4">Riff Ideas</h2>
+					<div class="space-y-4">
+						<div>
+							<h3 class="font-semibold text-gray-800 mb-2">Style:</h3>
+							<p id="riffStyleResult" class="text-gray-700"></p>
+						</div>
+						<div>
+							<h3 class="font-semibold text-gray-800 mb-2">Technique:</h3>
+							<p id="techniqueResult" class="text-gray-700"></p>
+						</div>
+						<div>
+							<h3 class="font-semibold text-gray-800 mb-2">Tip:</h3>
+							<p id="tipResult" class="text-gray-700"></p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Second Progressive Layer -->
+				<div class="bg-white rounded-lg shadow-lg p-8">
+					<h2 class="text-2xl font-bold text-gray-900 mb-4">Second Guitar Layer Progression</h2>
+					<div id="secondProgResult"></div>
+				</div>
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<script type="module">
+	// Scale note mappings
+	const scaleNotes = {
+		'C Major': ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+		'G Major': ['G', 'A', 'B', 'C', 'D', 'E', 'F#'],
+		'D Major': ['D', 'E', 'F#', 'G', 'A', 'B', 'C#'],
+		'A Major': ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#'],
+		'E Major': ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'],
+		'F Major': ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'],
+		'B Major': ['B', 'C#', 'D#', 'E', 'F#', 'G#', 'A#'],
+		'Bb Major': ['Bb', 'C', 'D', 'Eb', 'F', 'G', 'A'],
+		'C Pentatonic Major': ['C', 'D', 'E', 'G', 'A'],
+		'G Pentatonic Major': ['G', 'A', 'B', 'D', 'E'],
+		'D Pentatonic Major': ['D', 'E', 'F#', 'A', 'B'],
+		'A Pentatonic Major': ['A', 'B', 'C#', 'E', 'F#'],
+		'E Pentatonic Major': ['E', 'F#', 'G#', 'B', 'C#'],
+		'F Pentatonic Major': ['F', 'G', 'A', 'C', 'D'],
+		'B Pentatonic Major': ['B', 'C#', 'D#', 'F#', 'G#'],
+		'Bb Pentatonic Major': ['Bb', 'C', 'D', 'F', 'G'],
+		'C Blues': ['C', 'Eb', 'F', 'F#', 'G', 'Bb'],
+		'G Blues': ['G', 'Bb', 'C', 'C#', 'D', 'F'],
+		'D Blues': ['D', 'F', 'G', 'G#', 'A', 'C'],
+		'A Blues': ['A', 'C', 'D', 'D#', 'E', 'G'],
+		'E Blues': ['E', 'G', 'A', 'A#', 'B', 'D'],
+		'F Blues': ['F', 'Ab', 'Bb', 'B', 'C', 'Eb'],
+		'B Blues': ['B', 'D', 'E', 'E#', 'F#', 'A'],
+		'Bb Blues': ['Bb', 'Db', 'Eb', 'E', 'F', 'Ab'],
+		'A Minor': ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+		'E Minor': ['E', 'F#', 'G', 'A', 'B', 'C', 'D'],
+		'D Minor': ['D', 'E', 'F', 'G', 'A', 'Bb', 'C'],
+		'B Minor': ['B', 'C#', 'D', 'E', 'F#', 'G', 'A'],
+		'G Minor': ['G', 'A', 'Bb', 'C', 'D', 'Eb', 'F'],
+		'F Minor': ['F', 'G', 'Ab', 'Bb', 'C', 'Db', 'Eb'],
+		'C Minor': ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb'],
+		'A Pentatonic Minor': ['A', 'C', 'D', 'E', 'G'],
+		'E Pentatonic Minor': ['E', 'G', 'A', 'B', 'D'],
+		'D Pentatonic Minor': ['D', 'F', 'G', 'A', 'C'],
+		'B Pentatonic Minor': ['B', 'D', 'E', 'F#', 'A'],
+		'G Pentatonic Minor': ['G', 'Bb', 'C', 'D', 'F'],
+		'F Pentatonic Minor': ['F', 'Ab', 'Bb', 'C', 'Eb'],
+		'C Pentatonic Minor': ['C', 'Eb', 'F', 'G', 'Bb'],
+	};
+
+	// Key mappings for Roman numeral to chord conversion
+	const keyMappings = {
+		'C': { 'I': 'C', 'ii': 'Dm', 'iii': 'Em', 'IV': 'F', 'V': 'G', 'vi': 'Am', 'vii': 'Bdim' },
+		'G': { 'I': 'G', 'ii': 'Am', 'iii': 'Bm', 'IV': 'D', 'V': 'A', 'vi': 'Em', 'vii': 'F#dim' },
+		'D': { 'I': 'D', 'ii': 'Em', 'iii': 'F#m', 'IV': 'A', 'V': 'E', 'vi': 'Bm', 'vii': 'C#dim' },
+		'A': { 'I': 'A', 'ii': 'Bm', 'iii': 'C#m', 'IV': 'D', 'V': 'E', 'vi': 'F#m', 'vii': 'G#dim' },
+		'E': { 'I': 'E', 'ii': 'F#m', 'iii': 'G#m', 'IV': 'A', 'V': 'B', 'vi': 'C#m', 'vii': 'D#dim' },
+		'F': { 'I': 'F', 'ii': 'Gm', 'iii': 'Am', 'IV': 'Bb', 'V': 'C', 'vi': 'Dm', 'vii': 'Edim' },
+		'B': { 'I': 'B', 'ii': 'C#m', 'iii': 'D#m', 'IV': 'E', 'V': 'F#', 'vi': 'G#m', 'vii': 'A#dim' },
+		'Bb': { 'I': 'Bb', 'ii': 'Cm', 'iii': 'Dm', 'IV': 'Eb', 'V': 'F', 'vi': 'Gm', 'vii': 'Adim' },
+		'Am': { 'I': 'Am', 'ii': 'Bdim', 'III': 'C', 'IV': 'Dm', 'V': 'E', 'VI': 'F', 'VII': 'G' },
+		'Em': { 'I': 'Em', 'ii': 'F#dim', 'III': 'G', 'IV': 'Am', 'V': 'B', 'VI': 'C', 'VII': 'D' },
+		'Dm': { 'I': 'Dm', 'ii': 'Edim', 'III': 'F', 'IV': 'Gm', 'V': 'A', 'VI': 'Bb', 'VII': 'C' },
+	};
+
+	// Chord to key mapping for detection
+	const chordToKey = {
+		'C': 'C', 'Cm': 'Am', 'G': 'G', 'Gm': 'Em', 'D': 'D', 'Dm': 'Bm',
+		'A': 'A', 'Am': 'F#m', 'E': 'E', 'Em': 'C#m', 'F': 'F', 'Fm': 'Dm',
+		'B': 'B', 'Bm': 'G#m', 'Bb': 'Bb', 'Bbm': 'Gbm'
+	};
+
+	function detectKey(firstChord) {
+		return chordToKey[firstChord] || 'C';
+	}
+
+	function getScaleNotes(scaleName) {
+		return scaleNotes[scaleName] || [];
+	}
+
+	function romanToChords(romanProgression, key) {
+		const keyMap = keyMappings[key];
+		if (!keyMap) return romanProgression;
+
+		return romanProgression
+			.split('-')
+			.map(numeral => keyMap[numeral.trim()] || numeral.trim())
+			.join('-');
+	}
+
+	document.getElementById('progressionForm').addEventListener('submit', (e) => {
+		e.preventDefault();
+
+		const progressionInput = document.getElementById('progressionInput').value;
+		const chords = progressionInput.split(/[\s,/]+/).filter(c => c.trim());
+
+		if (chords.length === 0) {
+			document.getElementById('error').textContent = 'Please enter a valid chord progression';
+			document.getElementById('results').style.display = 'none';
+			return;
+		}
+
+		const firstChord = chords[0];
+		const key = detectKey(firstChord);
+		
+		// Chord scale mappings
+		const chordScaleMappings = {
+			'C': { scales: ['C Major', 'C Pentatonic Major', 'C Blues'], capo: 0 },
+			'G': { scales: ['G Major', 'G Pentatonic Major', 'G Blues'], capo: 0 },
+			'D': { scales: ['D Major', 'D Pentatonic Major', 'D Blues'], capo: 0 },
+			'A': { scales: ['A Major', 'A Pentatonic Major', 'A Blues'], capo: 0 },
+			'E': { scales: ['E Major', 'E Pentatonic Major', 'E Blues'], capo: 0 },
+			'F': { scales: ['F Major', 'F Pentatonic Major', 'F Blues'], capo: 1 },
+			'B': { scales: ['B Major', 'B Pentatonic Major', 'B Blues'], capo: 2 },
+			'Bb': { scales: ['Bb Major', 'Bb Pentatonic Major', 'Bb Blues'], capo: 1 },
+			'Am': { scales: ['A Minor', 'A Pentatonic Minor', 'A Blues'], capo: 0 },
+			'Em': { scales: ['E Minor', 'E Pentatonic Minor', 'E Blues'], capo: 0 },
+			'Dm': { scales: ['D Minor', 'D Pentatonic Minor', 'D Blues'], capo: 0 },
+			'Bm': { scales: ['B Minor', 'B Pentatonic Minor', 'B Blues'], capo: 2 },
+			'Gm': { scales: ['G Minor', 'G Pentatonic Minor', 'G Blues'], capo: 3 },
+			'Fm': { scales: ['F Minor', 'F Pentatonic Minor', 'F Blues'], capo: 1 },
+			'Cm': { scales: ['C Minor', 'C Pentatonic Minor', 'C Blues'], capo: 3 },
+		};
+
+		const chordVoicings = {
+			'C': ['maj7', 'add9', '7'],
+			'G': ['maj7', 'add9', '7'],
+			'D': ['maj7', 'add9', '7'],
+			'A': ['maj7', 'add9', '7'],
+			'E': ['maj7', 'add9', '7'],
+			'F': ['maj7', 'add9', '7'],
+			'B': ['maj7', 'add9', '7'],
+			'Bb': ['maj7', 'add9', '7'],
+			'Am': ['m7', 'madd9', 'm6'],
+			'Em': ['m7', 'madd9', 'm6'],
+			'Dm': ['m7', 'madd9', 'm6'],
+			'Bm': ['m7', 'madd9', 'm6'],
+			'Gm': ['m7', 'madd9', 'm6'],
+			'Fm': ['m7', 'madd9', 'm6'],
+			'Cm': ['m7', 'madd9', 'm6'],
+		};
+
+		const progressionSuggestions = {
+			'I-V-vi-IV': {
+				riffStyle: 'Ascending melody',
+				technique: 'Play the root notes of each chord in sequence, then add thirds and fifths',
+				tip: 'This progression works great with a simple ascending arpeggio. Try playing 1-3-5 on each chord.',
+				layerProgression: 'iii-vi-ii-V'
+			},
+			'vi-IV-I-V': {
+				riffStyle: 'Emotional lead',
+				technique: 'Use pentatonic minor starting from the vi chord root',
+				tip: 'Perfect for ballads and emotional songs. Focus on smooth string transitions.',
+				layerProgression: 'I-V-ii-vi'
+			},
+			'I-IV-V': {
+				riffStyle: 'Classic blues riff',
+				technique: 'Play a simple call-and-response with the progression',
+				tip: 'Works great with blues pentatonic. Try adding hammer-ons and pull-offs.',
+				layerProgression: 'V-I-IV'
+			},
+			'ii-V-I': {
+				riffStyle: 'Jazz walking bass',
+				technique: 'Use chromatic movement between chord roots',
+				tip: 'Classic jazz progression. Try playing chord tones with chromatic passing notes.',
+				layerProgression: 'vi-II-V'
+			},
+		};
+
+		const mapping = chordScaleMappings[firstChord];
+		if (!mapping) {
+			document.getElementById('error').textContent = 'Chord not recognized. Try common chords like C, G, D, A, E, F, B, Bb, Am, Em, Dm, Bm, Gm, Fm, or Cm';
+			document.getElementById('results').style.display = 'none';
+			return;
+		}
+
+		document.getElementById('error').textContent = '';
+
+		// Build scale notes display
+		const scalesHtml = mapping.scales
+			.map((scale, i) => {
+				const notes = getScaleNotes(scale);
+				const notesDisplay = notes.length > 0 ? notes.join(' • ') : '';
+				return `<div class="mb-3">
+					<strong class="text-lg">${i + 1}. ${scale}</strong>
+					${notesDisplay ? `<div class="text-gray-700 text-sm mt-1">${notesDisplay}</div>` : ''}
+				</div>`;
+			})
+			.join('');
+
+		// Chord voicings display
+		const voicings = chordVoicings[firstChord] || [];
+		const voicingsHtml = voicings
+			.map(v => `<span class="inline-block bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm mr-2">${firstChord}${v}</span>`)
+			.join('');
+
+		// Layer progression display
+		const progressionKey = chords.slice(0, 3).join('-');
+		const progSuggestion = progressionSuggestions[progressionKey];
+		const layerProgRoman = progSuggestion?.layerProgression || 'vi-ii-V-I';
+		const layerProgChords = romanToChords(layerProgRoman, key);
+		
+		const secondProgContent = `
+			<div class="mb-2">
+				<strong class="text-lg">${layerProgChords}</strong>
+				<p class="text-gray-600 text-sm mt-1">(${layerProgRoman} in ${key})</p>
+			</div>
+		`;
+
+		document.getElementById('scalesResult').innerHTML = scalesHtml;
+		document.getElementById('capoResult').textContent = mapping.capo === 0 ? 'No capo needed' : `Capo on fret ${mapping.capo}`;
+		document.getElementById('voicingsResult').innerHTML = voicingsHtml || '<span class="text-gray-500">Try major 7th or suspended voicings</span>';
+		document.getElementById('riffStyleResult').textContent = progSuggestion?.riffStyle || 'Simple arpeggio';
+		document.getElementById('techniqueResult').textContent = progSuggestion?.technique || 'Play the chord tones in a flowing pattern';
+		document.getElementById('tipResult').textContent = progSuggestion?.tip || 'Experiment with different rhythmic patterns and note combinations.';
+		document.getElementById('secondProgResult').innerHTML = secondProgContent;
+
+		document.getElementById('results').style.display = 'block';
+		document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+	});
+
+	// Preset buttons
+	document.querySelectorAll('.preset-btn').forEach(btn => {
+		btn.addEventListener('click', (e) => {
+			e.preventDefault();
+			document.getElementById('progressionInput').value = btn.textContent;
+			document.getElementById('progressionForm').dispatchEvent(new Event('submit'));
+		});
+	});
+</script>
+
+<style>
+	.preset-btn {
+		transition: all 0.2s ease;
+	}
+	
+	.preset-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+	}
+</style>
+
 <Layout>
 	<div class="min-h-screen bg-slate-50">
 		<main class="mx-auto max-w-4xl px-6 py-12 sm:px-8 sm:py-16">
@@ -104,8 +419,8 @@ import Layout from '../layouts/Layout.astro';
 						<div class="space-y-6">
 							<div class="rounded-[24px] bg-white p-6 border border-blue-100">
 								<h3 class="text-lg font-semibold text-slate-900 mb-4">Recommended Scales</h3>
-								<div id="scales-list" class="space-y-2">
-									<!-- Scales will be inserted here -->
+								<div id="scales-list" class="space-y-3">
+									<!-- Scales with notes will be inserted here -->
 								</div>
 								<p class="mt-4 text-sm text-slate-600">
 									These scales will give you notes that sound great over your chord progression.
@@ -144,7 +459,8 @@ import Layout from '../layouts/Layout.astro';
 
 							<div class="rounded-[24px] bg-white p-6 border border-blue-100">
 								<h3 class="text-lg font-semibold text-slate-900 mb-4">Layer Progression</h3>
-								<p id="second-progression" class="text-2xl font-semibold text-blue-600 mb-2 font-mono"></p>
+								<p id="second-progression-chords" class="text-2xl font-semibold text-blue-600 mb-2 font-mono"></p>
+								<p class="text-xs text-slate-500 mb-3" id="second-progression-roman"></p>
 								<p id="progression-description" class="text-sm text-slate-600"></p>
 							</div>
 						</div>
@@ -185,112 +501,95 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script type="module">
-	// Layer suggestions data
-	const chordScaleMappings = {
-		'C': { scales: ['C Major', 'C Pentatonic Major', 'C Blues'], capo: 0 },
-		'G': { scales: ['G Major', 'G Pentatonic Major', 'G Blues'], capo: 0 },
-		'D': { scales: ['D Major', 'D Pentatonic Major', 'D Blues'], capo: 0 },
-		'A': { scales: ['A Major', 'A Pentatonic Major', 'A Blues'], capo: 0 },
-		'E': { scales: ['E Major', 'E Pentatonic Major', 'E Blues'], capo: 0 },
-		'F': { scales: ['F Major', 'F Pentatonic Major', 'F Blues'], capo: 1 },
-		'B': { scales: ['B Major', 'B Pentatonic Major', 'B Blues'], capo: 2 },
-		'Bb': { scales: ['Bb Major', 'Bb Pentatonic Major', 'Bb Blues'], capo: 1 },
-		'Am': { scales: ['A Minor', 'A Pentatonic Minor', 'A Blues'], capo: 0 },
-		'Em': { scales: ['E Minor', 'E Pentatonic Minor', 'E Blues'], capo: 0 },
-		'Dm': { scales: ['D Minor', 'D Pentatonic Minor', 'D Blues'], capo: 0 },
-		'Bm': { scales: ['B Minor', 'B Pentatonic Minor', 'B Blues'], capo: 2 },
-		'Gm': { scales: ['G Minor', 'G Pentatonic Minor', 'G Blues'], capo: 3 },
-		'Fm': { scales: ['F Minor', 'F Pentatonic Minor', 'F Blues'], capo: 1 },
-		'Cm': { scales: ['C Minor', 'C Pentatonic Minor', 'C Blues'], capo: 3 },
+	// Scale note mappings
+	const scaleNotes = {
+		'C Major': ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+		'G Major': ['G', 'A', 'B', 'C', 'D', 'E', 'F#'],
+		'D Major': ['D', 'E', 'F#', 'G', 'A', 'B', 'C#'],
+		'A Major': ['A', 'B', 'C#', 'D', 'E', 'F#', 'G#'],
+		'E Major': ['E', 'F#', 'G#', 'A', 'B', 'C#', 'D#'],
+		'F Major': ['F', 'G', 'A', 'Bb', 'C', 'D', 'E'],
+		'B Major': ['B', 'C#', 'D#', 'E', 'F#', 'G#', 'A#'],
+		'Bb Major': ['Bb', 'C', 'D', 'Eb', 'F', 'G', 'A'],
+		'C Pentatonic Major': ['C', 'D', 'E', 'G', 'A'],
+		'G Pentatonic Major': ['G', 'A', 'B', 'D', 'E'],
+		'D Pentatonic Major': ['D', 'E', 'F#', 'A', 'B'],
+		'A Pentatonic Major': ['A', 'B', 'C#', 'E', 'F#'],
+		'E Pentatonic Major': ['E', 'F#', 'G#', 'B', 'C#'],
+		'F Pentatonic Major': ['F', 'G', 'A', 'C', 'D'],
+		'B Pentatonic Major': ['B', 'C#', 'D#', 'F#', 'G#'],
+		'Bb Pentatonic Major': ['Bb', 'C', 'D', 'F', 'G'],
+		'C Blues': ['C', 'Eb', 'F', 'F#', 'G', 'Bb'],
+		'G Blues': ['G', 'Bb', 'C', 'C#', 'D', 'F'],
+		'D Blues': ['D', 'F', 'G', 'G#', 'A', 'C'],
+		'A Blues': ['A', 'C', 'D', 'D#', 'E', 'G'],
+		'E Blues': ['E', 'G', 'A', 'A#', 'B', 'D'],
+		'F Blues': ['F', 'Ab', 'Bb', 'B', 'C', 'Eb'],
+		'B Blues': ['B', 'D', 'E', 'E#', 'F#', 'A'],
+		'Bb Blues': ['Bb', 'Db', 'Eb', 'E', 'F', 'Ab'],
+		'A Minor': ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+		'E Minor': ['E', 'F#', 'G', 'A', 'B', 'C', 'D'],
+		'D Minor': ['D', 'E', 'F', 'G', 'A', 'Bb', 'C'],
+		'B Minor': ['B', 'C#', 'D', 'E', 'F#', 'G', 'A'],
+		'G Minor': ['G', 'A', 'Bb', 'C', 'D', 'Eb', 'F'],
+		'F Minor': ['F', 'G', 'Ab', 'Bb', 'C', 'Db', 'Eb'],
+		'C Minor': ['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb'],
+		'A Pentatonic Minor': ['A', 'C', 'D', 'E', 'G'],
+		'E Pentatonic Minor': ['E', 'G', 'A', 'B', 'D'],
+		'D Pentatonic Minor': ['D', 'F', 'G', 'A', 'C'],
+		'B Pentatonic Minor': ['B', 'D', 'E', 'F#', 'A'],
+		'G Pentatonic Minor': ['G', 'Bb', 'C', 'D', 'F'],
+		'F Pentatonic Minor': ['F', 'Ab', 'Bb', 'C', 'Eb'],
+		'C Pentatonic Minor': ['C', 'Eb', 'F', 'G', 'Bb'],
 	};
 
-	const chordVoicings = {
-		'C': ['maj7', 'add9', '7'],
-		'G': ['maj7', 'add9', '7'],
-		'D': ['maj7', 'add9', '7'],
-		'A': ['maj7', 'add9', '7'],
-		'E': ['maj7', 'add9', '7'],
-		'F': ['maj7', 'add9', '7'],
-		'B': ['maj7', 'add9', '7'],
-		'Bb': ['maj7', 'add9', '7'],
-		'Am': ['m7', 'madd9', 'm6'],
-		'Em': ['m7', 'madd9', 'm6'],
-		'Dm': ['m7', 'madd9', 'm6'],
-		'Bm': ['m7', 'madd9', 'm6'],
-		'Gm': ['m7', 'madd9', 'm6'],
-		'Fm': ['m7', 'madd9', 'm6'],
-		'Cm': ['m7', 'madd9', 'm6'],
+	// Key mappings for Roman numeral to chord conversion
+	const keyMappings = {
+		'C': { 'I': 'C', 'ii': 'Dm', 'iii': 'Em', 'IV': 'F', 'V': 'G', 'vi': 'Am', 'vii': 'Bdim' },
+		'G': { 'I': 'G', 'ii': 'Am', 'iii': 'Bm', 'IV': 'D', 'V': 'A', 'vi': 'Em', 'vii': 'F#dim' },
+		'D': { 'I': 'D', 'ii': 'Em', 'iii': 'F#m', 'IV': 'A', 'V': 'E', 'vi': 'Bm', 'vii': 'C#dim' },
+		'A': { 'I': 'A', 'ii': 'Bm', 'iii': 'C#m', 'IV': 'D', 'V': 'E', 'vi': 'F#m', 'vii': 'G#dim' },
+		'E': { 'I': 'E', 'ii': 'F#m', 'iii': 'G#m', 'IV': 'A', 'V': 'B', 'vi': 'C#m', 'vii': 'D#dim' },
+		'F': { 'I': 'F', 'ii': 'Gm', 'iii': 'Am', 'IV': 'Bb', 'V': 'C', 'vi': 'Dm', 'vii': 'Edim' },
+		'B': { 'I': 'B', 'ii': 'C#m', 'iii': 'D#m', 'IV': 'E', 'V': 'F#', 'vi': 'G#m', 'vii': 'A#dim' },
+		'Bb': { 'I': 'Bb', 'ii': 'Cm', 'iii': 'Dm', 'IV': 'Eb', 'V': 'F', 'vi': 'Gm', 'vii': 'Adim' },
+		'Am': { 'I': 'Am', 'ii': 'Bdim', 'III': 'C', 'IV': 'Dm', 'V': 'E', 'VI': 'F', 'VII': 'G' },
+		'Em': { 'I': 'Em', 'ii': 'F#dim', 'III': 'G', 'IV': 'Am', 'V': 'B', 'VI': 'C', 'VII': 'D' },
+		'Dm': { 'I': 'Dm', 'ii': 'Edim', 'III': 'F', 'IV': 'Gm', 'V': 'A', 'VI': 'Bb', 'VII': 'C' },
 	};
 
-	const progressionSuggestions = {
-		'I-V-vi-IV': {
-			riffStyle: 'Ascending melody',
-			technique: 'Play the root notes of each chord in sequence, then add thirds and fifths',
-			tip: 'This progression works great with a simple ascending arpeggio. Try playing 1-3-5 on each chord.',
-		},
-		'vi-IV-I-V': {
-			riffStyle: 'Emotional lead',
-			technique: 'Use pentatonic minor starting from the vi chord root',
-			tip: 'Perfect for ballads and emotional songs. Focus on smooth string transitions.',
-		},
-		'I-IV-V': {
-			riffStyle: 'Classic blues riff',
-			technique: 'Play a simple call-and-response with the progression',
-			tip: 'Works great with blues pentatonic. Try adding hammer-ons and pull-offs.',
-		},
-		'ii-V-I': {
-			riffStyle: 'Jazz walking bass',
-			technique: 'Use chromatic movement between chord roots',
-			tip: 'Classic jazz progression. Try playing chord tones with chromatic passing notes.',
-		},
+	// Chord to key mapping for detection
+	const chordToKey = {
+		'C': 'C', 'Cm': 'Am', 'G': 'G', 'Gm': 'Em', 'D': 'D', 'Dm': 'Bm',
+		'A': 'A', 'Am': 'F#m', 'E': 'E', 'Em': 'C#m', 'F': 'F', 'Fm': 'Dm',
+		'B': 'B', 'Bm': 'G#m', 'Bb': 'Bb', 'Bbm': 'Gbm'
 	};
 
+	// Layer progression mappings
 	const secondProgressions = {
-		'I-V-vi-IV': { progression: 'iii-vi-ii-V', description: 'Creates interesting harmonic tension underneath your progression' },
-		'vi-IV-I-V': { progression: 'I-V-ii-vi', description: 'Balances the emotional feel with an uplifting overlay' },
-		'I-IV-V': { progression: 'V-I-IV', description: 'A simple counter-movement that keeps the rhythm tight' },
-		'ii-V-I': { progression: 'vi-II-V', description: 'Jazz-style harmony that adds complexity' },
-		'i-VII-VI-VII': { progression: 'VII-VI-VII-VI', description: 'Maintains the dramatic minor key feel' },
+		'I-V-vi-IV': 'iii-vi-ii-V',
+		'vi-IV-I-V': 'I-V-ii-vi',
+		'I-IV-V': 'V-I-IV',
+		'ii-V-I': 'vi-II-V',
+		'i-VII-VI-VII': 'VII-VI-VII-VI',
 	};
 
-	function suggestLayer(progression) {
-		const chords = progression.split(/[\s,/]+/).filter(c => c.trim());
-		
-		if (chords.length === 0) return null;
+	function detectKey(firstChord) {
+		return chordToKey[firstChord] || 'C';
+	}
 
-		const firstChord = chords[0];
-		const mapping = chordScaleMappings[firstChord];
-		const voicings = chordVoicings[firstChord];
-		
-		if (!mapping) {
-			return {
-				scales: ['Pentatonic Minor', 'Pentatonic Major'],
-				capoPosition: 0,
-				riffStyle: 'Simple arpeggio',
-				technique: 'Play the chord tones in sequence',
-				tip: 'Start with simple arpeggios and gradually add passing notes.',
-				primaryChord: firstChord,
-				chordVoicings: ['7', 'maj7', 'add9'],
-				secondProgression: 'vi-ii-V-I',
-				progressionDescription: 'A classic progression that works well with most keys'
-			};
-		}
+	function getScaleNotes(scaleName) {
+		return scaleNotes[scaleName] || [];
+	}
 
-		const progressionKey = chords.slice(0, 3).join('-');
-		const progressionSuggestion = progressionSuggestions[progressionKey];
-		const secondProgSuggestion = secondProgressions[progressionKey];
+	function romanToChords(romanProgression, key) {
+		const keyMap = keyMappings[key];
+		if (!keyMap) return romanProgression;
 
-		return {
-			scales: mapping.scales,
-			capoPosition: mapping.capo,
-			riffStyle: progressionSuggestion?.riffStyle || 'Simple arpeggio',
-			technique: progressionSuggestion?.technique || 'Play the chord tones in a flowing pattern',
-			tip: progressionSuggestion?.tip || 'Experiment with different rhythmic patterns and note combinations.',
-			primaryChord: firstChord,
-			chordVoicings: voicings || ['7', 'maj7', 'add9'],
-			secondProgression: secondProgSuggestion?.progression || 'vi-ii-V-I',
-			progressionDescription: secondProgSuggestion?.description || 'A complementary progression to layer on top'
-		};
+		return romanProgression
+			.split('-')
+			.map(numeral => keyMap[numeral.trim()] || numeral.trim())
+			.join('-');
 	}
 
 	document.getElementById('generator-form')?.addEventListener('submit', (e) => {
@@ -318,11 +617,11 @@ import Layout from '../layouts/Layout.astro';
 		const scalesList = document.getElementById('scales-list');
 		if (scalesList) {
 			scalesList.innerHTML = suggestion.scales.map((scale, i) => `
-				<div class="flex items-start gap-3">
-					<span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-semibold">${i + 1}</span>
-					<div>
-						<p class="font-semibold text-slate-900">${scale}</p>
+				<div class="p-3 rounded-lg bg-blue-50 border border-blue-100">
+					<div class="flex items-center justify-between mb-1">
+						<p class="font-semibold text-slate-900">${i + 1}. ${scale}</p>
 					</div>
+					<p class="text-sm font-mono text-blue-600">${suggestion.scaleNotesList[i]?.join(' • ') || 'Notes'}</p>
 				</div>
 			`).join('');
 		}
@@ -355,8 +654,11 @@ import Layout from '../layouts/Layout.astro';
 		if (tip) tip.textContent = suggestion.tip;
 
 		// Second Progression
-		const secondProgression = document.getElementById('second-progression');
-		if (secondProgression) secondProgression.textContent = suggestion.secondProgression;
+		const secondProgressionChords = document.getElementById('second-progression-chords');
+		if (secondProgressionChords) secondProgressionChords.textContent = suggestion.secondProgressionChords;
+
+		const secondProgressionRoman = document.getElementById('second-progression-roman');
+		if (secondProgressionRoman) secondProgressionRoman.textContent = `(${suggestion.secondProgression} in ${suggestion.key})`;
 
 		const progressionDescription = document.getElementById('progression-description');
 		if (progressionDescription) progressionDescription.textContent = suggestion.progressionDescription;

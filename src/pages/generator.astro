@@ -119,6 +119,14 @@ import Layout from '../layouts/Layout.astro';
 									Consider using a capo at this position to make fingering easier.
 								</p>
 							</div>
+
+							<div class="rounded-[24px] bg-white p-6 border border-blue-100">
+								<h3 class="text-lg font-semibold text-slate-900 mb-4">Chord Voicings</h3>
+								<p class="text-sm text-slate-600 mb-3">Try these variations on your main chords for extra color:</p>
+								<div id="voicings-list" class="space-y-2">
+									<!-- Chord voicings will be inserted here -->
+								</div>
+							</div>
 						</div>
 
 						<!-- Right column: Technique and Tips -->
@@ -132,6 +140,12 @@ import Layout from '../layouts/Layout.astro';
 							<div class="rounded-[24px] bg-blue-100 p-6 border border-blue-200">
 								<h3 class="text-lg font-semibold text-slate-900 mb-2">💡 Tip</h3>
 								<p id="tip" class="text-slate-700"></p>
+							</div>
+
+							<div class="rounded-[24px] bg-white p-6 border border-blue-100">
+								<h3 class="text-lg font-semibold text-slate-900 mb-4">Layer Progression</h3>
+								<p id="second-progression" class="text-2xl font-semibold text-blue-600 mb-2 font-mono"></p>
+								<p id="progression-description" class="text-sm text-slate-600"></p>
 							</div>
 						</div>
 					</div>
@@ -190,6 +204,24 @@ import Layout from '../layouts/Layout.astro';
 		'Cm': { scales: ['C Minor', 'C Pentatonic Minor', 'C Blues'], capo: 3 },
 	};
 
+	const chordVoicings = {
+		'C': ['maj7', 'add9', '7'],
+		'G': ['maj7', 'add9', '7'],
+		'D': ['maj7', 'add9', '7'],
+		'A': ['maj7', 'add9', '7'],
+		'E': ['maj7', 'add9', '7'],
+		'F': ['maj7', 'add9', '7'],
+		'B': ['maj7', 'add9', '7'],
+		'Bb': ['maj7', 'add9', '7'],
+		'Am': ['m7', 'madd9', 'm6'],
+		'Em': ['m7', 'madd9', 'm6'],
+		'Dm': ['m7', 'madd9', 'm6'],
+		'Bm': ['m7', 'madd9', 'm6'],
+		'Gm': ['m7', 'madd9', 'm6'],
+		'Fm': ['m7', 'madd9', 'm6'],
+		'Cm': ['m7', 'madd9', 'm6'],
+	};
+
 	const progressionSuggestions = {
 		'I-V-vi-IV': {
 			riffStyle: 'Ascending melody',
@@ -213,6 +245,14 @@ import Layout from '../layouts/Layout.astro';
 		},
 	};
 
+	const secondProgressions = {
+		'I-V-vi-IV': { progression: 'iii-vi-ii-V', description: 'Creates interesting harmonic tension underneath your progression' },
+		'vi-IV-I-V': { progression: 'I-V-ii-vi', description: 'Balances the emotional feel with an uplifting overlay' },
+		'I-IV-V': { progression: 'V-I-IV', description: 'A simple counter-movement that keeps the rhythm tight' },
+		'ii-V-I': { progression: 'vi-II-V', description: 'Jazz-style harmony that adds complexity' },
+		'i-VII-VI-VII': { progression: 'VII-VI-VII-VI', description: 'Maintains the dramatic minor key feel' },
+	};
+
 	function suggestLayer(progression) {
 		const chords = progression.split(/[\s,/]+/).filter(c => c.trim());
 		
@@ -220,6 +260,7 @@ import Layout from '../layouts/Layout.astro';
 
 		const firstChord = chords[0];
 		const mapping = chordScaleMappings[firstChord];
+		const voicings = chordVoicings[firstChord];
 		
 		if (!mapping) {
 			return {
@@ -228,12 +269,16 @@ import Layout from '../layouts/Layout.astro';
 				riffStyle: 'Simple arpeggio',
 				technique: 'Play the chord tones in sequence',
 				tip: 'Start with simple arpeggios and gradually add passing notes.',
-				primaryChord: firstChord
+				primaryChord: firstChord,
+				chordVoicings: ['7', 'maj7', 'add9'],
+				secondProgression: 'vi-ii-V-I',
+				progressionDescription: 'A classic progression that works well with most keys'
 			};
 		}
 
 		const progressionKey = chords.slice(0, 3).join('-');
 		const progressionSuggestion = progressionSuggestions[progressionKey];
+		const secondProgSuggestion = secondProgressions[progressionKey];
 
 		return {
 			scales: mapping.scales,
@@ -241,7 +286,10 @@ import Layout from '../layouts/Layout.astro';
 			riffStyle: progressionSuggestion?.riffStyle || 'Simple arpeggio',
 			technique: progressionSuggestion?.technique || 'Play the chord tones in a flowing pattern',
 			tip: progressionSuggestion?.tip || 'Experiment with different rhythmic patterns and note combinations.',
-			primaryChord: firstChord
+			primaryChord: firstChord,
+			chordVoicings: voicings || ['7', 'maj7', 'add9'],
+			secondProgression: secondProgSuggestion?.progression || 'vi-ii-V-I',
+			progressionDescription: secondProgSuggestion?.description || 'A complementary progression to layer on top'
 		};
 	}
 
@@ -285,6 +333,17 @@ import Layout from '../layouts/Layout.astro';
 			capoDisplay.textContent = suggestion.capoPosition === 0 ? 'Open' : suggestion.capoPosition.toString();
 		}
 
+		// Chord Voicings
+		const voicingsList = document.getElementById('voicings-list');
+		if (voicingsList) {
+			voicingsList.innerHTML = suggestion.chordVoicings.map((voicing, i) => `
+				<div class="flex items-center gap-3 p-3 rounded-lg bg-blue-50 border border-blue-100">
+					<span class="font-mono font-semibold text-blue-600">${suggestion.primaryChord}${voicing}</span>
+					<span class="text-xs text-slate-500">Try this variation</span>
+				</div>
+			`).join('');
+		}
+
 		// Riff style and technique
 		const riffStyle = document.getElementById('riff-style');
 		if (riffStyle) riffStyle.textContent = suggestion.riffStyle;
@@ -294,6 +353,13 @@ import Layout from '../layouts/Layout.astro';
 		
 		const tip = document.getElementById('tip');
 		if (tip) tip.textContent = suggestion.tip;
+
+		// Second Progression
+		const secondProgression = document.getElementById('second-progression');
+		if (secondProgression) secondProgression.textContent = suggestion.secondProgression;
+
+		const progressionDescription = document.getElementById('progression-description');
+		if (progressionDescription) progressionDescription.textContent = suggestion.progressionDescription;
 
 		// Show results section
 		document.getElementById('results-section')?.classList.remove('hidden');

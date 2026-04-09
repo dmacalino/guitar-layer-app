@@ -1,16 +1,45 @@
 ---
+const currentPath = Astro.url.pathname;
 ---
 
 <nav class="bg-white text-blue-900 p-4 border-b border-blue-100">
 	<div class="container mx-auto flex justify-between items-center">
 		<div class="text-xl font-bold">
-			<a href="/" class="hover:text-blue-700">Guitar Layer</a>
+			<a href="/" class="hover:text-blue-700 transition-colors">Guitar Layer</a>
 		</div>
 		<ul class="flex space-x-6">
-			<li><a href="/" class="hover:text-blue-700 transition-colors">Home</a></li>
-			<li><a href="/generator" class="hover:text-blue-700 transition-colors">Generator</a></li>
-			<li><a href="/chord-library" class="hover:text-blue-700 transition-colors">Chord Library</a></li>
-			<li><a href="/about" class="hover:text-blue-700 transition-colors">About</a></li>
+			<li>
+				<a
+					href="/"
+					class={`transition-colors ${currentPath === '/' ? 'text-blue-600 font-semibold' : 'text-blue-900 hover:text-blue-700'}`}
+				>
+					Home
+				</a>
+			</li>
+			<li>
+				<a
+					href="/generator"
+					class={`transition-colors ${currentPath === '/generator' ? 'text-blue-600 font-semibold' : 'text-blue-900 hover:text-blue-700'}`}
+				>
+					Generator
+				</a>
+			</li>
+			<li>
+				<a
+					href="/chord-library"
+					class={`transition-colors ${currentPath === '/chord-library' ? 'text-blue-600 font-semibold' : 'text-blue-900 hover:text-blue-700'}`}
+				>
+					Chord Library
+				</a>
+			</li>
+			<li>
+				<a
+					href="/about"
+					class={`transition-colors ${currentPath === '/about' ? 'text-blue-600 font-semibold' : 'text-blue-900 hover:text-blue-700'}`}
+				>
+					About
+				</a>
+			</li>
 		</ul>
 	</div>
 </nav>

@@ -3,6 +3,99 @@ import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout>
-	<h1>Generator</h1>
-	<p>Chord progression input and layer suggestions will go here.</p>
+	<div class="min-h-screen bg-slate-50">
+		<main class="mx-auto max-w-4xl px-6 py-12 sm:px-8 sm:py-16">
+			<div class="text-center mb-12">
+				<h1 class="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+					Generate a Second Guitar Layer
+				</h1>
+				<p class="mt-6 text-lg leading-8 text-slate-600 sm:text-xl max-w-2xl mx-auto">
+					Start with a chord progression and we'll suggest a second guitar part to add flavor and depth.
+				</p>
+			</div>
+
+			<div class="bg-white rounded-[32px] border border-slate-200 shadow-xl shadow-slate-200/60 p-8 sm:p-12">
+				<form class="space-y-8">
+					<div>
+						<label for="chord-progression" class="block text-sm font-semibold uppercase tracking-[0.28em] text-slate-500 mb-4">
+							Chord Progression
+						</label>
+						<input
+							type="text"
+							id="chord-progression"
+							name="chord-progression"
+							placeholder="e.g., C G Am F"
+							class="w-full rounded-[20px] border border-slate-300 bg-white px-6 py-4 text-lg text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+						/>
+						<p class="mt-2 text-sm text-slate-500">
+							Type chords separated by spaces (e.g., C G Am F)
+						</p>
+					</div>
+
+					<div>
+						<p class="text-sm font-semibold uppercase tracking-[0.28em] text-slate-500 mb-4">
+							Or choose a common progression
+						</p>
+						<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+							<button
+								type="button"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								onclick="document.getElementById('chord-progression').value = 'I V vi IV'"
+							>
+								<div class="font-semibold text-slate-900">I–V–vi–IV</div>
+								<div class="mt-1 text-sm text-slate-500">The classic pop progression</div>
+							</button>
+							<button
+								type="button"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								onclick="document.getElementById('chord-progression').value = 'vi IV I V'"
+							>
+								<div class="font-semibold text-slate-900">vi–IV–I–V</div>
+								<div class="mt-1 text-sm text-slate-500">Emotional and versatile</div>
+							</button>
+							<button
+								type="button"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								onclick="document.getElementById('chord-progression').value = 'I IV V'"
+							>
+								<div class="font-semibold text-slate-900">I–IV–V</div>
+								<div class="mt-1 text-sm text-slate-500">Simple and powerful</div>
+							</button>
+							<button
+								type="button"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								onclick="document.getElementById('chord-progression').value = 'ii V I'"
+							>
+								<div class="font-semibold text-slate-900">ii–V–I</div>
+								<div class="mt-1 text-sm text-slate-500">Jazz standard progression</div>
+							</button>
+							<button
+								type="button"
+								class="rounded-[20px] border border-slate-300 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+								onclick="document.getElementById('chord-progression').value = 'i VII VI VII'"
+							>
+								<div class="font-semibold text-slate-900">i–VII–VI–VII</div>
+								<div class="mt-1 text-sm text-slate-500">Minor key progression</div>
+							</button>
+						</div>
+					</div>
+
+					<div class="pt-4">
+						<button
+							type="submit"
+							class="w-full rounded-full bg-blue-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto"
+						>
+							Generate Layer Ideas
+						</button>
+					</div>
+				</form>
+			</div>
+
+			<div class="mt-12 text-center">
+				<p class="text-sm text-slate-500">
+					Layer generation coming soon! For now, this form collects your input for future development.
+				</p>
+			</div>
+		</main>
+	</div>
 </Layout>
